@@ -29,3 +29,10 @@ func TestRoles(t *testing.T) {
 		})
 	}
 }
+
+// The location types are stored in the database, so they can't change.
+func TestLocationTypes(t *testing.T) {
+	if users.Institution != "I" || users.Admin != "A" {
+		t.Errorf("got %q and %q, want I and A", users.Institution, users.Admin)
+	}
+}

@@ -17,8 +17,20 @@ const (
 	Reports     Screen = "program_reports"
 )
 
+// User management screens: who can manage admins, their groups, what each
+// group may do, and the screens themselves.
+const (
+	SecurityUsers            Screen = "security_users"
+	SecurityGroups           Screen = "security_groups"
+	SecurityGroupPermissions Screen = "security_group_permissions"
+	SecurityScreens          Screen = "security_screens"
+)
+
 // All lists every screen.
-var All = []Screen{Programs, Classes, Schedule, Enrollments, Attendance, Reports}
+var All = []Screen{
+	Programs, Classes, Schedule, Enrollments, Attendance, Reports,
+	SecurityUsers, SecurityGroups, SecurityGroupPermissions, SecurityScreens,
+}
 
 // Action is something a user does on a screen.
 type Action string

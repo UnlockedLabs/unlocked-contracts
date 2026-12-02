@@ -14,18 +14,23 @@ import (
 func TestRoles(t *testing.T) {
 	tests := []struct {
 		role              users.Role
+		location          users.LocationType
 		isAdmin           bool
 		canSwitchFacility bool
 	}{
-		{users.SystemAdmin, true, true},
-		{users.DepartmentAdmin, true, true},
-		{users.FacilityAdmin, true, false},
-		{users.Student, false, false},
-		{"", false, false},
+		{users.SystemAdmin, "", true, true},
+		{users.SystemAdmin, users.Institution, true, true},
+		{users.DepartmentAdmin, users.Institution, true, true},
+		{users.FacilityAdmin, users.Institution, true, false},
+		{users.FacilityAdmin, "", true, false},
+		{users.FacilityAdmin, users.Admin, true, true},
+		{users.Student, users.Institution, false, false},
+		{users.Student, users.Admin, false, false},
+		{"", users.Admin, false, false},
 	}
 	for _, tt := range tests {
-		t.Run(string(tt.role), func(t *testing.T) {
-			c := identity.Claims{Role: tt.role}
+		t.Run(string(tt.role)+"/"+string(tt.location), func(t *testing.T) {
+			c := identity.Claims{Role: tt.role, LocationType: tt.location}
 			if got := c.IsAdmin(); got != tt.isAdmin {
 				t.Errorf("IsAdmin() = %v, want %v", got, tt.isAdmin)
 			}
@@ -117,6 +122,7 @@ func TestClaimsJSON(t *testing.T) {
 	c := identity.Claims{
 		UserID: 1, Username: "jdoe", Role: users.Student, FacilityID: 2, FacilityName: "North",
 		FeatureAccess: []features.Access{features.OpenContent}, SessionID: "s", TimeZone: "America/Chicago",
+		LocationType:    users.Institution,
 		Permissions:     map[permissions.Screen]permissions.Grant{permissions.Programs: {Edit: true}},
 		EnforcedScreens: []permissions.Screen{permissions.Programs},
 	}
@@ -125,7 +131,7 @@ func TestClaimsJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := `{"user_id":1,"username":"jdoe","role":"student","facility_id":2,"facility_name":"North",` +
-		`"feature_access":["open_content"],"session_id":"s","timezone":"America/Chicago",` +
+		`"feature_access":["open_content"],"session_id":"s","timezone":"America/Chicago","location_type":"I",` +
 		`"permissions":{"programs":{"add":false,"edit":true,"delete":false}},"enforced_screens":["programs"]}`
 	if string(got) != want {
 		t.Errorf("json = %s\nwant   %s", got, want)
