@@ -18,6 +18,7 @@ func TestScreens(t *testing.T) {
 		{permissions.Enrollments, "program_enrollments"},
 		{permissions.Attendance, "program_attendance"},
 		{permissions.Reports, "program_reports"},
+		{permissions.Costs, "program_costs"},
 		{permissions.SecurityUsers, "security_users"},
 		{permissions.SecurityGroups, "security_groups"},
 		{permissions.SecurityGroupPermissions, "security_group_permissions"},

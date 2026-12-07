@@ -15,6 +15,7 @@ const (
 	Enrollments Screen = "program_enrollments"
 	Attendance  Screen = "program_attendance"
 	Reports     Screen = "program_reports"
+	Costs       Screen = "program_costs"
 )
 
 // User management screens: who can manage admins, their groups, what each
@@ -28,7 +29,7 @@ const (
 
 // All lists every screen.
 var All = []Screen{
-	Programs, Classes, Schedule, Enrollments, Attendance, Reports,
+	Programs, Classes, Schedule, Enrollments, Attendance, Reports, Costs,
 	SecurityUsers, SecurityGroups, SecurityGroupPermissions, SecurityScreens,
 }
 
