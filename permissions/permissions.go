@@ -9,13 +9,28 @@ type Screen string
 
 // Program Tracking screens.
 const (
-	Programs    Screen = "programs"
-	Classes     Screen = "program_classes"
-	Schedule    Screen = "program_schedule"
-	Enrollments Screen = "program_enrollments"
-	Attendance  Screen = "program_attendance"
-	Reports     Screen = "program_reports"
-	Costs       Screen = "program_costs"
+	Programs        Screen = "programs"
+	Classes         Screen = "program_classes"
+	Schedule        Screen = "program_schedule"
+	Enrollments     Screen = "program_enrollments"
+	Attendance      Screen = "program_attendance"
+	Reports         Screen = "program_reports"
+	Costs           Screen = "program_costs"
+	ProgramInsights Screen = "program_insights"
+)
+
+// Facility and resident screens.
+const (
+	Facilities      Screen = "facilities"
+	Residents       Screen = "residents"
+	ResidentProfile Screen = "resident_profile"
+)
+
+// Knowledge Center and Learning Platforms screens.
+const (
+	KnowledgeCenter         Screen = "knowledge_center"
+	KnowledgeCenterInsights Screen = "knowledge_center_insights"
+	LearningPlatforms       Screen = "learning_platforms"
 )
 
 // User management screens: who can manage admins, their groups, what each
@@ -29,7 +44,9 @@ const (
 
 // All lists every screen.
 var All = []Screen{
-	Programs, Classes, Schedule, Enrollments, Attendance, Reports, Costs,
+	Programs, Classes, Schedule, Enrollments, Attendance, Reports, Costs, ProgramInsights,
+	Facilities, Residents, ResidentProfile,
+	KnowledgeCenter, KnowledgeCenterInsights, LearningPlatforms,
 	SecurityUsers, SecurityGroups, SecurityGroupPermissions, SecurityScreens,
 }
 

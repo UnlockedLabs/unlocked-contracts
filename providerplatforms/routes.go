@@ -1,6 +1,9 @@
 package providerplatforms
 
-import "github.com/UnlockedLabs/unlocked-contracts/features"
+import (
+	"github.com/UnlockedLabs/unlocked-contracts/features"
+	"github.com/UnlockedLabs/unlocked-contracts/permissions"
+)
 
 // Access is who may call a route.
 type Access string
@@ -23,39 +26,50 @@ type Route struct {
 	UserParam string
 	// Feature must be enabled at the caller's facility.
 	Feature features.Access
+	// Screen and Action, when set, are what the caller's groups must allow.
+	Screen permissions.Screen
+	Action permissions.Action
 }
 
 func route(pattern string, access Access, userParam string) Route {
 	return Route{Pattern: pattern, Access: access, UserParam: userParam, Feature: features.ProviderPlatforms}
 }
 
+// platformRoute is an admin route of the Learning Platforms screen.
+func platformRoute(pattern, userParam string, action permissions.Action) Route {
+	r := route(pattern, Admin, userParam)
+	r.Screen, r.Action = permissions.LearningPlatforms, action
+	return r
+}
+
 // Routes is every route core had for Provider Platforms (EN-193). Core's proxy
-// enforces Access, UserParam and Feature before it forwards a request to the
-// service.
+// enforces Access, UserParam, Feature and Screen before it forwards a request
+// to the service. The OAuth callback needs only View: it finishes a sign-in
+// that a create or refresh started.
 var Routes = []Route{
-	route("GET /api/provider-platforms", Admin, ""),
-	route("GET /api/provider-platforms/{id}", Admin, ""),
-	route("POST /api/provider-platforms", Admin, ""),
-	route("GET /api/provider-platforms/callback", Admin, ""),
-	route("GET /api/provider-platforms/{id}/refresh", Admin, ""),
-	route("PATCH /api/provider-platforms/{id}", Admin, ""),
-	route("DELETE /api/provider-platforms/{id}", Admin, ""),
-	route("POST /api/provider-platforms/{id}/map-user/{user_id}", Admin, "user_id"),
-	route("POST /api/provider-platforms/{id}/users/import", Admin, ""),
-	route("POST /api/provider-platforms/{id}/create-user/{user_id}", Admin, "user_id"),
-	route("GET /api/users/{id}/logins", Admin, "id"),
-	route("POST /api/users/{id}/logins", Admin, "id"),
-	route("POST /api/provider-platforms/{id}/user-accounts/{user_id}", Admin, "user_id"),
-	route("DELETE /api/users/{userId}/logins/{providerId}", Admin, "userId"),
-	route("GET /api/provider-platforms/{id}/mapped-users", Admin, ""),
-	route("GET /api/actions/provider-platforms/{id}/get-users", Admin, ""),
-	route("POST /api/actions/provider-platforms/{id}/import-users", Admin, ""),
-	route("GET /api/actions/provider-platforms/{id}/match-users", Admin, ""),
-	route("POST /api/actions/provider-platforms/{id}/apply-matches", Admin, ""),
-	route("GET /api/oidc/clients", Admin, ""),
-	route("POST /api/oidc/clients", Admin, ""),
-	route("GET /api/oidc/clients/{id}", Admin, ""),
-	route("POST /api/oidc/clients/{id}/recreate", Admin, ""),
+	platformRoute("GET /api/provider-platforms", "", permissions.View),
+	platformRoute("GET /api/provider-platforms/{id}", "", permissions.View),
+	platformRoute("POST /api/provider-platforms", "", permissions.Add),
+	platformRoute("GET /api/provider-platforms/callback", "", permissions.View),
+	platformRoute("GET /api/provider-platforms/{id}/refresh", "", permissions.Edit),
+	platformRoute("PATCH /api/provider-platforms/{id}", "", permissions.Edit),
+	platformRoute("DELETE /api/provider-platforms/{id}", "", permissions.Delete),
+	platformRoute("POST /api/provider-platforms/{id}/map-user/{user_id}", "user_id", permissions.Add),
+	platformRoute("POST /api/provider-platforms/{id}/users/import", "", permissions.Add),
+	platformRoute("POST /api/provider-platforms/{id}/create-user/{user_id}", "user_id", permissions.Add),
+	platformRoute("GET /api/users/{id}/logins", "id", permissions.View),
+	platformRoute("POST /api/users/{id}/logins", "id", permissions.Add),
+	platformRoute("POST /api/provider-platforms/{id}/user-accounts/{user_id}", "user_id", permissions.Add),
+	platformRoute("DELETE /api/users/{userId}/logins/{providerId}", "userId", permissions.Delete),
+	platformRoute("GET /api/provider-platforms/{id}/mapped-users", "", permissions.View),
+	platformRoute("GET /api/actions/provider-platforms/{id}/get-users", "", permissions.View),
+	platformRoute("POST /api/actions/provider-platforms/{id}/import-users", "", permissions.Add),
+	platformRoute("GET /api/actions/provider-platforms/{id}/match-users", "", permissions.View),
+	platformRoute("POST /api/actions/provider-platforms/{id}/apply-matches", "", permissions.Add),
+	platformRoute("GET /api/oidc/clients", "", permissions.View),
+	platformRoute("POST /api/oidc/clients", "", permissions.Add),
+	platformRoute("GET /api/oidc/clients/{id}", "", permissions.View),
+	platformRoute("POST /api/oidc/clients/{id}/recreate", "", permissions.Edit),
 	route("GET /api/courses", Admin, ""),
 	route("GET /api/courses/{id}", AnyUser, ""),
 	route("GET /api/courses/{id}/activity", Admin, ""),
