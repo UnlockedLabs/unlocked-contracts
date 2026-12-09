@@ -26,6 +26,7 @@ func TestScreens(t *testing.T) {
 		{permissions.KnowledgeCenter, "knowledge_center"},
 		{permissions.KnowledgeCenterInsights, "knowledge_center_insights"},
 		{permissions.LearningPlatforms, "learning_platforms"},
+		{permissions.PlatformInsights, "platform_insights"},
 		{permissions.SecurityUsers, "security_users"},
 		{permissions.SecurityGroups, "security_groups"},
 		{permissions.SecurityGroupPermissions, "security_group_permissions"},

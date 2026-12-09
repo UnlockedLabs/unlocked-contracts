@@ -33,6 +33,9 @@ const (
 	LearningPlatforms       Screen = "learning_platforms"
 )
 
+// PlatformInsights is logins and engagement across every feature.
+const PlatformInsights Screen = "platform_insights"
+
 // User management screens: who can manage admins, their groups, what each
 // group may do, and the screens themselves.
 const (
@@ -47,6 +50,7 @@ var All = []Screen{
 	Programs, Classes, Schedule, Enrollments, Attendance, Reports, Costs, ProgramInsights,
 	Facilities, Residents, ResidentProfile,
 	KnowledgeCenter, KnowledgeCenterInsights, LearningPlatforms,
+	PlatformInsights,
 	SecurityUsers, SecurityGroups, SecurityGroupPermissions, SecurityScreens,
 }
 
