@@ -32,7 +32,18 @@ func TestRoles(t *testing.T) {
 
 // The location types are stored in the database, so they can't change.
 func TestLocationTypes(t *testing.T) {
-	if users.Institution != "I" || users.Admin != "A" {
-		t.Errorf("got %q and %q, want I and A", users.Institution, users.Admin)
+	tests := []struct {
+		locationType users.LocationType
+		want         string
+	}{
+		{users.Institution, "I"},
+		{users.Admin, "A"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.want, func(t *testing.T) {
+			if string(tt.locationType) != tt.want {
+				t.Errorf("got %q, want %q", tt.locationType, tt.want)
+			}
+		})
 	}
 }
