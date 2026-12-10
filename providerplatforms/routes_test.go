@@ -2,48 +2,60 @@ package providerplatforms_test
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/UnlockedLabs/unlocked-contracts/features"
+	"github.com/UnlockedLabs/unlocked-contracts/permissions"
 	"github.com/UnlockedLabs/unlocked-contracts/providerplatforms"
 )
 
 const (
 	admin   = providerplatforms.Admin
 	anyUser = providerplatforms.AnyUser
+	view    = permissions.View
+	add     = permissions.Add
+	edit    = permissions.Edit
+	del     = permissions.Delete
 )
 
 func route(pattern string, access providerplatforms.Access, userParam string) providerplatforms.Route {
 	return providerplatforms.Route{Pattern: pattern, Access: access, UserParam: userParam, Feature: features.ProviderPlatforms}
 }
 
+func platformRoute(pattern, userParam string, action permissions.Action) providerplatforms.Route {
+	r := route(pattern, admin, userParam)
+	r.Screen, r.Action = permissions.LearningPlatforms, action
+	return r
+}
+
 // TestRoutes pins every route core's module had, so a change shows as a diff.
 func TestRoutes(t *testing.T) {
 	want := []providerplatforms.Route{
-		route("GET /api/provider-platforms", admin, ""),
-		route("GET /api/provider-platforms/{id}", admin, ""),
-		route("POST /api/provider-platforms", admin, ""),
-		route("GET /api/provider-platforms/callback", admin, ""),
-		route("GET /api/provider-platforms/{id}/refresh", admin, ""),
-		route("PATCH /api/provider-platforms/{id}", admin, ""),
-		route("DELETE /api/provider-platforms/{id}", admin, ""),
-		route("POST /api/provider-platforms/{id}/map-user/{user_id}", admin, "user_id"),
-		route("POST /api/provider-platforms/{id}/users/import", admin, ""),
-		route("POST /api/provider-platforms/{id}/create-user/{user_id}", admin, "user_id"),
-		route("GET /api/users/{id}/logins", admin, "id"),
-		route("POST /api/users/{id}/logins", admin, "id"),
-		route("POST /api/provider-platforms/{id}/user-accounts/{user_id}", admin, "user_id"),
-		route("DELETE /api/users/{userId}/logins/{providerId}", admin, "userId"),
-		route("GET /api/provider-platforms/{id}/mapped-users", admin, ""),
-		route("GET /api/actions/provider-platforms/{id}/get-users", admin, ""),
-		route("POST /api/actions/provider-platforms/{id}/import-users", admin, ""),
-		route("GET /api/actions/provider-platforms/{id}/match-users", admin, ""),
-		route("POST /api/actions/provider-platforms/{id}/apply-matches", admin, ""),
-		route("GET /api/oidc/clients", admin, ""),
-		route("POST /api/oidc/clients", admin, ""),
-		route("GET /api/oidc/clients/{id}", admin, ""),
-		route("POST /api/oidc/clients/{id}/recreate", admin, ""),
+		platformRoute("GET /api/provider-platforms", "", view),
+		platformRoute("GET /api/provider-platforms/{id}", "", view),
+		platformRoute("POST /api/provider-platforms", "", add),
+		platformRoute("GET /api/provider-platforms/callback", "", view),
+		platformRoute("GET /api/provider-platforms/{id}/refresh", "", edit),
+		platformRoute("PATCH /api/provider-platforms/{id}", "", edit),
+		platformRoute("DELETE /api/provider-platforms/{id}", "", del),
+		platformRoute("POST /api/provider-platforms/{id}/map-user/{user_id}", "user_id", add),
+		platformRoute("POST /api/provider-platforms/{id}/users/import", "", add),
+		platformRoute("POST /api/provider-platforms/{id}/create-user/{user_id}", "user_id", add),
+		platformRoute("GET /api/users/{id}/logins", "id", view),
+		platformRoute("POST /api/users/{id}/logins", "id", add),
+		platformRoute("POST /api/provider-platforms/{id}/user-accounts/{user_id}", "user_id", add),
+		platformRoute("DELETE /api/users/{userId}/logins/{providerId}", "userId", del),
+		platformRoute("GET /api/provider-platforms/{id}/mapped-users", "", view),
+		platformRoute("GET /api/actions/provider-platforms/{id}/get-users", "", view),
+		platformRoute("POST /api/actions/provider-platforms/{id}/import-users", "", add),
+		platformRoute("GET /api/actions/provider-platforms/{id}/match-users", "", view),
+		platformRoute("POST /api/actions/provider-platforms/{id}/apply-matches", "", add),
+		platformRoute("GET /api/oidc/clients", "", view),
+		platformRoute("POST /api/oidc/clients", "", add),
+		platformRoute("GET /api/oidc/clients/{id}", "", view),
+		platformRoute("POST /api/oidc/clients/{id}/recreate", "", edit),
 		route("GET /api/courses", admin, ""),
 		route("GET /api/courses/{id}", anyUser, ""),
 		route("GET /api/courses/{id}/activity", admin, ""),
@@ -71,6 +83,12 @@ func TestRoutesParse(t *testing.T) {
 		mux.HandleFunc(r.Pattern, func(http.ResponseWriter, *http.Request) {})
 		if r.UserParam != "" && !strings.Contains(r.Pattern, "{"+r.UserParam+"}") {
 			t.Errorf("%s: user param %q is not in the pattern", r.Pattern, r.UserParam)
+		}
+		if r.Screen != "" && !slices.Contains(permissions.All, r.Screen) {
+			t.Errorf("%s: screen %q is not in permissions.All", r.Pattern, r.Screen)
+		}
+		if (r.Screen == "") != (r.Action == "") {
+			t.Errorf("%s: screen %q and action %q must be set together", r.Pattern, r.Screen, r.Action)
 		}
 	}
 }

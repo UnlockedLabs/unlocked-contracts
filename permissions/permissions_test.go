@@ -18,6 +18,19 @@ func TestScreens(t *testing.T) {
 		{permissions.Enrollments, "program_enrollments"},
 		{permissions.Attendance, "program_attendance"},
 		{permissions.Reports, "program_reports"},
+		{permissions.Costs, "program_costs"},
+		{permissions.ProgramInsights, "program_insights"},
+		{permissions.Facilities, "facilities"},
+		{permissions.Residents, "residents"},
+		{permissions.ResidentProfile, "resident_profile"},
+		{permissions.KnowledgeCenter, "knowledge_center"},
+		{permissions.KnowledgeCenterInsights, "knowledge_center_insights"},
+		{permissions.LearningPlatforms, "learning_platforms"},
+		{permissions.PlatformInsights, "platform_insights"},
+		{permissions.SecurityUsers, "security_users"},
+		{permissions.SecurityGroups, "security_groups"},
+		{permissions.SecurityGroupPermissions, "security_group_permissions"},
+		{permissions.SecurityScreens, "security_screens"},
 	}
 	if len(permissions.All) != len(tests) {
 		t.Errorf("All has %d screens, want %d", len(permissions.All), len(tests))

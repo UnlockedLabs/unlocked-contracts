@@ -15,3 +15,16 @@ const (
 
 // AdminRoles lists every role except Student.
 var AdminRoles = []Role{SystemAdmin, FacilityAdmin, DepartmentAdmin}
+
+// LocationType is the kind of location a facility is. An admin's location is
+// their facility, and its type decides which facilities they can see. The
+// values are stored in the database, so they never change.
+type LocationType string
+
+// Location types.
+const (
+	// Institution admins see only their own facility.
+	Institution LocationType = "I"
+	// Admin locations, such as Central Office, see every facility.
+	Admin LocationType = "A"
+)

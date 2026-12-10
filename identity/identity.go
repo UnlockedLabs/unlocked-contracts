@@ -24,8 +24,11 @@ type Claims struct {
 	FeatureAccess []features.Access `json:"feature_access"`
 	SessionID     string            `json:"session_id"`
 	TimeZone      string            `json:"timezone"`
+	// LocationType is the type of the user's own facility, not the one
+	// they're viewing. Check it with CanSwitchFacility.
+	LocationType users.LocationType `json:"location_type"`
 	// Permissions is what the user's groups let them do, by screen. Only
-	// facility and department admins need it, and only on EnforcedScreens,
+	// admins other than system admins need it, and only on EnforcedScreens,
 	// where a screen that isn't here can't be viewed. Check access with Can.
 	Permissions map[permissions.Screen]permissions.Grant `json:"permissions"`
 	// EnforcedScreens lists the screens whose permissions are switched on.
@@ -39,10 +42,14 @@ func (c *Claims) IsAdmin() bool {
 }
 
 // CanSwitchFacility reports whether the user may view facilities other than
-// their own: system and department admins can, facility admins and residents
-// can't.
+// their own: system admins and admins at an Admin location, such as Central
+// Office, can. Department admins can too, until core moves them to Central
+// Office, so a service can update before core does.
 func (c *Claims) CanSwitchFacility() bool {
-	return c.Role == users.SystemAdmin || c.Role == users.DepartmentAdmin
+	if c.Role == users.SystemAdmin || c.Role == users.DepartmentAdmin {
+		return true
+	}
+	return c.IsAdmin() && c.LocationType == users.Admin
 }
 
 // HasFeature reports whether every one of fs is on for the user's facility.
