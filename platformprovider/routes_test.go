@@ -53,7 +53,11 @@ func TestRoutesParse(t *testing.T) {
 	mux := http.NewServeMux()
 	for _, r := range platformprovider.Routes {
 		mux.HandleFunc(r.Pattern, func(http.ResponseWriter, *http.Request) {})
-		if !strings.Contains(r.Pattern, platformprovider.Prefix) {
+		path := r.Pattern
+		if _, after, ok := strings.Cut(path, " "); ok {
+			path = after
+		}
+		if !strings.HasPrefix(path, platformprovider.Prefix) {
 			t.Errorf("%s: not under %s", r.Pattern, platformprovider.Prefix)
 		}
 	}
