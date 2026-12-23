@@ -14,6 +14,7 @@ things, with no dependencies outside the standard library.
 | `jobs` | Job names (`jobs.GetCourses`, …) and each job's NATS subject (`PubName()`) |
 | `opencontent` | What core asks Open Content: the `OpenContent` interface and its types, `opencontent.Client` (core's side) and `opencontent.NewHandler` (Open Content's side), and the `Notification` Open Content sends to core's websocket |
 | `permissions` | Screen names (`permissions.Programs`, … and the user management screens, `permissions.SecurityUsers`, …), actions (`permissions.View`, `Add`, `Edit`, `Delete`) and `permissions.Grant`, what a group may do on a screen |
+| `platformprovider` | Who core lets reach each route of the Learning Platforms service (`platformprovider.Routes`); admin routes also need the Learning Platforms screen (`Screen` and `Action`), and anything not listed is for system admins |
 | `programs` | What core asks Programs: the `Programs` interface and its types, `programs.Client` (core's side) and `programs.NewHandler` (Programs' side) |
 | `providerplatforms` | What core asks Provider Platforms: the `ProviderPlatforms` interface and its types, `providerplatforms.Client` (core's side) and `providerplatforms.NewHandler` (Provider Platforms' side) |
 | `users` | User roles (`users.SystemAdmin`, …), `users.AdminRoles`, and location types (`users.Institution`, `users.Admin`), which decide whether an admin sees only their facility or every facility |
